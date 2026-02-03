@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin • Dudôce</title>
+
+<style>
+:root{
+  --c1:#990100;
+  --c2:#F3E6C3;
+  --bg:#fffaf0;
+  --card:#ffffff;
+  --card2: rgba(255,255,255,.78);
+  --ink:#1f1b16;
+  --muted:#6b5d52;
+  --line: rgba(153,1,0,.18);
+  --line2: rgba(153,1,0,.12);
+  --ring: rgba(153,1,0,.16);
+
+  --r1:14px;
+  --r2:18px;
+  --r3:999px;
+
+  --shadow: 0 14px 42px rgba(153,0,0,.12);
+  --shadow2: 0 22px 70px rgba(153,0,0,.16);
+
+  --wrap: 1180px;
+
+  /* tipografia e espaçamento fluidos */
+  --fs-1: clamp(12px, 2.8vw, 14px);
+  --fs-2: clamp(14px, 2.9vw, 15px);
+  --fs-3: clamp(20px, 4.6vw, 32px);
+
+  --gap: clamp(10px, 2.4vw, 14px);
+  --pad: clamp(12px, 2.6vw, 20px);
+}
+
+*{ box-sizing:border-box; min-width:0; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(255,255,255,.85), transparent 70%),
+    linear-gradient(180deg, var(--c2), var(--bg));
+  overflow-x:hidden;
+}
+
+/* evita “zoom” em input no iOS + scroll suave */
+@supports (-webkit-touch-callout: none){
+  input, textarea, select{ font-size:16px; }
+  .modalBox{ -webkit-overflow-scrolling: touch; }
+}
+
+img{ max-width:100%; height:auto; }
+
+/* Layout base */
+.wrap{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding: clamp(12px, 2.8vw, 28px);
+}
+
+/* Topbar */
+.topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.brand{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.brand h1{
+  margin:0;
+  font-size: var(--fs-3);
+  letter-spacing:-.02em;
+  color:var(--c1);
+}
+.brand p{
+  margin:0;
+  color:var(--muted);
+  font-size: var(--fs-2);
+  line-height:1.35;
+}
+
+/* Pills */
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:var(--r3);
+  border:1px solid var(--line);
+  background: rgba(153,1,0,.06);
+  color:var(--c1);
+  font-weight:900;
+  font-size:12px;
+  max-width:100%;
+  white-space:nowrap;
+}
+.pill .dot{ width:8px; height:8px; border-radius:99px; background: var(--c1); opacity:.85; }
+.hidden{ display:none !important; }
+
+/* Cards (agora SEM “faixas”) */
+.card{
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  box-shadow: var(--shadow);
+  padding: var(--pad);
+}
+.card + .card{ margin-top: var(--gap); }
+
+/* Esse card interno NÃO pode ser transparente (era o motivo das listras no mobile) */
+.card.soft{
+  background: var(--card2);
+  border-color: var(--line2);
+  box-shadow:none;
+  backdrop-filter: blur(10px);
+}
+
+/* Form */
+label{
+  display:block;
+  font-weight:950;
+  margin: 12px 0 8px;
+  color:#2b1f18;
+  font-size: 13px;
+  letter-spacing:.01em;
+}
+
+.hint{
+  margin-top:6px;
+  color:var(--muted);
+  font-size: 12.5px;
+  line-height:1.35;
+}
+.hint code{
+  background: rgba(153,1,0,.06);
+  padding:2px 6px;
+  border-radius: 10px;
+  border:1px solid rgba(153,1,0,.10);
+  overflow-wrap:anywhere;
+}
+
+/* Inputs mais “premium” */
+input, textarea, select{
+  width:100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(153,1,0,.22);
+  background: rgba(255,255,255,.92);
+  outline:none;
+  font-size: var(--fs-2);
+  line-height: 1.2;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .06s ease;
+}
+
+input::placeholder, textarea::placeholder{
+  color: rgba(107,93,82,.72);
+}
+
+textarea{ min-height: 110px; resize: vertical; }
+
+input:focus, textarea:focus, select:focus{
+  border-color: rgba(153,1,0,.55);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible{
+  outline: none;
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+/* Select mais bonito (sem quebrar iOS) */
+select{
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(153,1,0,.70) 50%),
+    linear-gradient(135deg, rgba(153,1,0,.70) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+
+/* Grids */
+.grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.grid3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--gap); }
+
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top: 14px;
+}
+.row.space{
+  justify-content:space-between;
+  align-items:flex-start;
+  gap: var(--gap);
+}
+
+.muted{ color:var(--muted); font-size: 13px; }
+
+/* Buttons (melhor touch + quebra de linha no mobile) */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding: 12px 16px;
+  border-radius: var(--r3);
+  border:1px solid rgba(153,1,0,.25);
+  background: var(--c1);
+  color:#fff;
+  font-weight:950;
+  cursor:pointer;
+  box-shadow: 0 10px 22px rgba(153,1,0,.16);
+  transition: transform .08s ease, filter .12s ease, box-shadow .12s ease;
+  max-width:100%;
+  white-space: normal;            /* <- importante */
+  text-align:center;
+  min-height: 44px;               /* touch target */
+}
+.btn:hover{ filter: brightness(1.03); }
+.btn:active{ transform: translateY(1px); }
+.btn.secondary{
+  background: rgba(255,255,255,.95);
+  color: var(--c1);
+  box-shadow:none;
+}
+.btn.ghost{
+  background: transparent;
+  color: var(--c1);
+  box-shadow:none;
+}
+.btn:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+
+.sep{ border:0; border-top:1px dashed rgba(153,1,0,.20); margin: 18px 0; }
+
+/* App grid */
+.appGrid{
+  display:grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: var(--gap);
+  align-items:start;
+}
+.sticky{
+  position: sticky;
+  top: 14px;
+  align-self: start;
+}
+
+/* Details / Opções */
+details.opt{
+  border: 1px dashed rgba(153,1,0,.24);
+  background: rgba(255,253,248,.90);
+  border-radius: var(--r2);
+  padding: 12px;
+}
+details.opt + details.opt{ margin-top:10px; }
+
+details.opt summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-weight:950;
+  color:var(--c1);
+  padding: 6px 4px;
+  flex-wrap:wrap;
+}
+details.opt summary::-webkit-details-marker{ display:none; }
+
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding: 4px 10px;
+  border-radius: var(--r3);
+  border:1px solid rgba(153,1,0,.18);
+  background: rgba(153,1,0,.06);
+  color: var(--c1);
+  font-weight:900;
+  font-size:12px;
+}
+.optBody{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px dashed rgba(153,1,0,.18);
+}
+
+/* Table */
+.tableWrap{
+  overflow:auto;
+  border-radius: var(--r2);
+  border:1px solid rgba(153,1,0,.14);
+  background:#fff;
+}
+table{ width:100%; border-collapse:collapse; }
+th,td{
+  padding:10px 12px;
+  border-bottom: 1px solid rgba(153,1,0,.14);
+  text-align:left;
+  font-size:14px;
+  vertical-align:top;
+  overflow-wrap:anywhere;
+}
+th{
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--c1);
+  background: rgba(153,1,0,.03);
+  position: sticky;
+  top: 0;
+}
+.tableWrap table{ min-width: 640px; } /* menor que 760 */
+
+/* Preview card */
+.pvCard{
+  border: 1px solid rgba(153,1,0,.18);
+  border-radius: 26px;
+  overflow:hidden;
+  background: linear-gradient(180deg, rgba(243,230,195,.60), rgba(255,250,240,.65));
+  box-shadow: var(--shadow2);
+}
+.pvInner{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pvMedia{ padding:14px; }
+.pvMainImg{
+  width:100%;
+  aspect-ratio: 4/3;
+  border-radius: 18px;
+  background: #fff;
+  border:1px solid rgba(153,1,0,.18);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.pvMainImg img{ width:100%; height:100%; object-fit:cover; }
+.pvThumbs{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+.pvThumb{
+  width: 56px; height: 44px;
+  border-radius: 12px;
+  border:1px solid rgba(153,1,0,.18);
+  overflow:hidden;
+  background:#fff;
+  flex: 0 0 auto;
+}
+.pvThumb img{ width:100%; height:100%; object-fit:cover; }
+
+.pvInfo{
+  padding:18px;
+  border-left: 1px solid rgba(153,1,0,.12);
+}
+.pvBadge{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius: var(--r3);
+  border:1px solid rgba(153,1,0,.18);
+  background: rgba(255,255,255,.55);
+  color: var(--c1);
+  font-weight:950;
+  font-size: 11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.pvTitle{
+  margin:10px 0 6px;
+  font-size: clamp(20px, 4.2vw, 34px);
+  color: var(--c1);
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere;
+}
+.pvDesc{
+  margin:0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height:1.5;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+.pvSectionLabel{
+  font-weight:950;
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color: var(--c1);
+  margin: 14px 0 8px;
+}
+.pvField{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  border:1px solid rgba(153,1,0,.18);
+  border-radius: var(--r3);
+  padding: 10px 12px;
+  background: rgba(255,255,255,.70);
+  margin-bottom: 10px;
+}
+.pvField strong{
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--c1);
+}
+.pvFakeSelect{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding: 6px 10px;
+  border-radius: var(--r3);
+  border:1px solid rgba(153,1,0,.18);
+  background:#fff;
+  color: var(--muted);
+  font-weight:850;
+  font-size: 12px;
+  max-width: 60%;
+  overflow:hidden;
+  text-overflow: ellipsis;
+  white-space:nowrap;
+}
+.pvPrice{
+  margin-top: 14px;
+  font-size: 22px;
+  font-weight: 950;
+  color: var(--c1);
+}
+.pvActions{ display:flex; flex-direction:column; gap:10px; margin-top: 12px; }
+.pvActions .btn{ width:100%; }
+.pvNote{ margin-top:10px; color: var(--muted); font-size:12px; }
+
+/* Modal */
+.modal{
+  position:fixed; inset:0;
+  background: rgba(0,0,0,.35);
+  display:none;
+  padding: 12px;
+  z-index: 50;
+}
+.modal.open{ display:flex; align-items:center; justify-content:center; }
+.modalBox{
+  width:min(1080px, 100%);
+  max-height: 94vh;
+  overflow:auto;
+  border-radius: 22px;
+  background: transparent;
+}
+.modalTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding: 14px 14px 0 14px;
+  flex-wrap:wrap;
+}
+.modalTop .btn{ box-shadow:none; }
+
+/* =========================
+   BREAKPOINTS (todas as telas)
+   ========================= */
+
+/* iPad / tablets */
+@media (max-width: 1024px){
+  .appGrid{ grid-template-columns: 1fr; }
+  .sticky{ position:relative; top:auto; }
+}
+
+/* tablets médios */
+@media (max-width: 900px){
+  .topbar{ flex-direction:column; align-items:stretch; }
+  .pill{ align-self:flex-start; }
+
+  .row.space{ flex-direction:column; align-items:stretch; }
+  .row.space .row{ width:100%; }
+
+  .grid3{ grid-template-columns: 1fr 1fr; }
+}
+
+/* mobile */
+@media (max-width: 720px){
+  .grid2, .grid3{ grid-template-columns: 1fr; }
+  .btn{ width:100%; }
+
+  .pvInner{ grid-template-columns: 1fr; }
+  .pvInfo{
+    border-left:none;
+    border-top: 1px solid rgba(153,1,0,.12);
+  }
+  .pvMedia{ padding:12px; }
+  .pvInfo{ padding:14px; }
+}
+
+/* mobile pequeno */
+@media (max-width: 420px){
+  .wrap{ padding: 12px; }
+  .card{ border-radius: 16px; box-shadow: none; }
+  .pvThumb{ width: 52px; height: 42px; }
+}
+
+/* iPhone SE / muito pequeno */
+@media (max-width: 360px){
+  .pill{ padding:7px 10px; font-size:11px; }
+  .btn{ padding:11px 14px; }
+  .tableWrap table{ min-width: 600px; }
+}
+
+/* TELAS MENORES: evita “vazamento” visual do select */
+@media (max-width: 720px){
+  select{
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+    position: relative;
+    z-index: 30;
+  }
+
+  /* iOS: deixa o sistema controlar o select (fica bem melhor) */
+  @supports (-webkit-touch-callout: none){
+    select{
+      -webkit-appearance: menulist;
+      appearance: menulist;
+      background-image: none !important;
+      padding-right: 14px;
+    }
+  }
+}
+
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Painel Admin</h1>
+        <p>Cadastre produtos no Firestore (coleção <b>products</b>) com opções e descrições por formato (Bolo/Fatia).</p>
+      </div>
+      <div id="sessionPill" class="pill hidden"><span class="dot"></span><span id="sessionText">Logado</span></div>
+    </div>
+
+    <!-- LOGIN -->
+    <section id="loginCard" class="card">
+      <h2 style="margin:0 0 8px; color:var(--c1)">Entrar</h2>
+      <p class="muted" style="margin:0 0 14px">Use o e-mail/senha do Firebase Auth.</p>
+
+      <div class="grid2">
+        <div>
+          <label for="email">E-mail</label>
+          <input id="email" type="email" placeholder="admin@loja.com" autocomplete="username" />
+        </div>
+        <div>
+          <label for="password">Senha</label>
+          <input id="password" type="password" placeholder="********" autocomplete="current-password" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="btnLogin" class="btn" type="button">Entrar</button>
+        <span id="loginMsg" class="muted"></span>
+      </div>
+
+      <p class="hint">Se der erro de login, confira se o usuário existe no Firebase Auth e se o domínio <code>127.0.0.1</code> / <code>localhost</code> está em <b>Authorized domains</b>.</p>
+    </section>
+
+    <!-- APP -->
+    <section id="appCard" class="card hidden">
+      <div class="row space" style="margin-top:0">
+        <div>
+          <h2 style="margin:0; color:var(--c1)">Produtos</h2>
+          <div class="muted">Editar, salvar e visualizar como ficará no site.</div>
+        </div>
+
+        <div class="row" style="margin-top:0">
+          <button id="btnOpenPreview" class="btn secondary" type="button">Ver prévia do produto</button>
+          <button id="btnLogout" class="btn ghost" type="button">Sair</button>
+        </div>
+      </div>
+
+      <div class="appGrid" style="margin-top:14px">
+        <!-- editor -->
+        <div>
+          <div class="card soft">
+            <h3 style="margin:0 0 8px; color:var(--c1)">Cadastrar / atualizar</h3>
+
+            <div class="grid2">
+              <div>
+                <label for="id">ID do produto</label>
+                <input id="id" placeholder="p01" />
+                <div class="hint">Salva em <code>products/p01</code>.</div>
+              </div>
+              <div>
+                <label for="category">Categoria (visível no site)</label>
+                <input id="category" placeholder="Bolos" />
+              </div>
+            </div>
+
+            <label for="name">Nome do produto</label>
+            <input id="name" placeholder="Bolo para aniversário" />
+
+            <label for="tags">Tags (separe por vírgula)</label>
+            <input id="tags" placeholder="aniversarios, presentes, cafe" />
+
+            <label for="description">Descrição padrão</label>
+            <textarea id="description" placeholder="Texto que aparece no produto, se não tiver descrição por formato."></textarea>
+
+            <div class="grid2">
+              <div>
+                <label for="price">Preço base</label>
+                <input id="price" placeholder="120" inputmode="decimal" />
+                <div class="hint">Usado quando o produto é “preço fixo”.</div>
+              </div>
+              <div>
+                <label for="stockQty">Estoque</label>
+                <input id="stockQty" placeholder="10" inputmode="numeric" />
+                <div class="hint">Se for 0, pode aparecer como “esgotado” no site.</div>
+              </div>
+            </div>
+
+            <label for="images">Imagens (separe por vírgula)</label>
+            <input id="images" placeholder="IMG/1.jpg, IMG/2.jpg ou URL, URL" />
+
+            <hr class="sep">
+
+            <h3 style="margin:0 0 8px; color:var(--c1)">Preço por tamanho / fatia</h3>
+            <div class="grid2">
+              <div>
+                <label for="priceMode">Como este produto é vendido?</label>
+                <select id="priceMode">
+                  <option value="fixed">Preço fixo</option>
+                  <option value="sizes">Por tamanho (bolo inteiro)</option>
+                  <option value="sizes_slice">Por tamanho + fatia</option>
+                </select>
+                <div class="hint">Se escolher “fatia”, lembre de criar a opção <code>tipo</code> (Bolo/Fatia) nas personalizações.</div>
+              </div>
+              <div>
+                <label for="defaultSize">Tamanho padrão (quando for bolo)</label>
+                <select id="defaultSize">
+                  <option>Pequeno</option>
+                  <option selected>Médio</option>
+                  <option>Grande</option>
+                  <option>Pequena</option>
+                  <option>Média</option>
+                  <option>Grande</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="pricingBox" class="card" style="box-shadow:none; margin-top:12px; background:#fffdf8">
+              <div class="grid3">
+                <div><label for="priceSmall">Preço Pequeno</label><input id="priceSmall" placeholder="120" inputmode="decimal" /></div>
+                <div><label for="priceMedium">Preço Médio</label><input id="priceMedium" placeholder="160" inputmode="decimal" /></div>
+                <div><label for="priceLarge">Preço Grande</label><input id="priceLarge" placeholder="220" inputmode="decimal" /></div>
+              </div>
+              <div id="sliceBox" class="grid2" style="margin-top:14px;">
+                <div><label for="slicePrice">Preço da fatia</label><input id="slicePrice" placeholder="10" inputmode="decimal" /></div>
+                <div class="hint" style="align-self:end;">Só usado no modo “Por tamanho + fatia”.</div>
+              </div>
+            </div>
+
+            <hr class="sep">
+
+            <h3 style="margin:0 0 8px; color:var(--c1)">Personalizações (o que a cliente escolhe)</h3>
+            <div class="grid2">
+              <div>
+                <label for="preset">Modelo pronto (opcional)</label>
+                <select id="preset">
+                  <option value="">(nenhum)</option>
+                  <option value="aniversario">Bolo de aniversário (tamanho, massa, recheios…)</option>
+                  <option value="caseiro">Bolo caseiro (bolo/fatia + sabor)</option>
+                  <option value="vulcao">Bolo vulcão (massa + cobertura + toppings)</option>
+                  <option value="pote">Bolo de pote (recheio)</option>
+                  <option value="torta">Torta (bolo/fatia + tamanho + sabor)</option>
+                  <option value="doces">Doces (unidade) (tipo)</option>
+                  <option value="trufas">Trufas (sabor)</option>
+                  <option value="copo">Copo com frutas (recheios 1 e 2)</option>
+                  <option value="pudim">Pudim (opções saudáveis)</option>
+                  <option value="bolopudim">Bolo pudim (bolo/fatia)</option>
+                </select>
+                <div id="presetHint" class="hint">Escolha um modelo para preencher e depois ajuste do seu jeito.</div>
+              </div>
+              <div style="align-self:end">
+                <button id="btnApplyPreset" class="btn secondary" type="button">Aplicar modelo</button>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:10px">
+              <button id="btnAddOption" class="btn" type="button">+ Adicionar opção</button>
+              <span class="muted">Ex.: “Tamanho”, “Sabor”, “Tema (texto)”, “Opções saudáveis”.</span>
+            </div>
+
+            <div id="optList" style="margin-top:12px"></div>
+
+            <hr class="sep">
+
+            <h3 style="margin:0 0 8px; color:var(--c1)">Descrição por formato (opcional)</h3>
+            <div class="muted">Se tiver a opção <code>tipo</code> (Bolo/Fatia), você pode definir 2 descrições diferentes.</div>
+            <div class="grid2" style="margin-top:12px">
+              <div>
+                <label for="descBolo">Quando for Bolo</label>
+                <textarea id="descBolo" placeholder="Descrição específica para o formato Bolo"></textarea>
+              </div>
+              <div>
+                <label for="descFatia">Quando for Fatia</label>
+                <textarea id="descFatia" placeholder="Descrição específica para o formato Fatia"></textarea>
+              </div>
+            </div>
+
+            <div class="row">
+              <button id="btnSave" class="btn" type="button">Salvar</button>
+              <button id="btnClear" class="btn secondary" type="button">Limpar</button>
+              <span id="saveMsg" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="sep" style="margin:18px 0"></div>
+
+          <h3 style="margin:0 0 10px; color:var(--c1)">Lista</h3>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- live preview -->
+        <div class="sticky">
+          <div class="pill" style="margin-bottom:10px"><span class="dot"></span>Prévia (igual ao site)</div>
+          <div id="livePreview" class="pvCard">
+            <div style="padding:14px" class="muted">Preencha os campos do produto para ver a prévia aqui.</div>
+          </div>
+          <div class="pvNote">A prévia é uma simulação visual (não envia pedido). O conteúdo vem do que você está editando.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- modal preview -->
+    <div id="previewModal" class="modal" aria-hidden="true">
+      <div class="modalBox">
+        <div class="modalTop">
+          <div class="pill"><span class="dot"></span>Prévia do produto</div>
+          <button id="btnClosePreview" class="btn secondary" type="button">Fechar</button>
+        </div>
+        <div style="padding:14px 14px 18px 14px">
+          <div id="modalPreview"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+  </div>
+</body>
+</html>
